@@ -21,7 +21,7 @@
 		"build": "npm run build:js && npm run build:cdn && npm run build:css:all",
 		"sass:watch": "sass src/scss/style.scss dist/brise.css --watch",
 		"sass:watch:playground": "sass src/scss/playground.scss __/playground.css --no-source-map  --watch",
-		"dev": "vite",
+		"dev": "vite --host",
 		"preview": "vite preview",
 		"prepare": "husky",
 		"format": "prettier --write .",
