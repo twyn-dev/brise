@@ -6,11 +6,10 @@
 @use 'sass:list';
 @use 'variables' as *;
 
-/**
- * Returns the namespace prefix with a trailing dash.
- *
- * @return {String} Namespace prefix, or an empty string when disabled.
- */
+/// Returns the namespace prefix with a trailing dash.
+///
+/// @return {String} Namespace prefix, or an empty string when disabled.
+
 @function namespace-prefix() {
 	@if not meta.variable-exists('namespace') {
 		@return '';
@@ -23,33 +22,31 @@
 	@return '#{$namespace}-';
 }
 
-/**
- * Returns the breakpoint value for a breakpoint key.
- *
- * @param {String} $breakpoint - Breakpoint key, such as `sm`, `md`, or `lg`.
- * @return {Number|null} Breakpoint value, or `null` when the key does not exist
- * or the value is 0.
- */
+/// Returns the breakpoint value for a breakpoint key.
+///
+/// @param {String} $breakpoints - Breakpoint key, such as `sm`, `md`, or `lg`.
+/// @return {Number|null} Breakpoint value, or `null` when the key does not exist
+/// or the value is 0.
+
 @function get-breakpoint-value($breakpoint-key) {
-	@if not map.has-key($breakpoint, $breakpoint-key) {
-		@warn 'Unknown breakpoint `#{$breakpoint}`. Returning `null`.';
+	@if not map.has-key($breakpoints, $breakpoint-key) {
+		@warn 'Unknown breakpoint `#{$breakpoints}`. Returning `null`.';
 		@return null;
 	}
 
-	$_breakpoint-value: map.get($breakpoint, $breakpoint-key);
+	$_breakpoint-value: map.get($breakpoints, $breakpoint-key);
 
 	@return if(sass($_breakpoint-value != 0): $_breakpoint-value);
 }
 
-/**
- * Normalizes a color token map into a map of named themes.
- *
- * Flat color entries become the `default` theme. Nested maps are treated as
- * named themes and are preserved as-is.
- *
- * @param {Map} $colors - Flat color token map or map of color theme maps.
- * @return {Map} Color themes keyed by theme name.
- */
+/// Normalizes a color token map into a map of named themes.
+///
+/// Flat color entries become the `default` theme. Nested maps are treated as
+/// named themes and are preserved as-is.
+///
+/// @param {Map} $colors - Flat color token map or map of color theme maps.
+/// @return {Map} Color themes keyed by theme name.
+
 @function normalize-color-themes($colors) {
 	$default: ();
 	$themes: ();
@@ -76,4 +73,69 @@
 	}
 
 	@return $themes;
+}
+
+@function get-breakpoint-prefix($breakpoint-key) {
+	$_breakpoint-value: get-breakpoint-value($breakpoint-key);
+
+	@if not $_breakpoint-value {
+		@return '';
+	}
+
+	@if $_breakpoint-value > 0 {
+		@return '#{$breakpoint-key}\\:';
+	} @else {
+		@return '';
+	}
+}
+
+@function list-to-map($list) {
+	$result: ();
+
+	@each $item in $list {
+		$result: map.merge(
+			$result,
+			(
+				$item: $item
+			)
+		);
+	}
+
+	@return $result;
+}
+
+@function normalize-values($values) {
+	@if not $values {
+		@error "`values` must not be null.";
+	}
+
+	@if meta.type-of($values) == 'string' and $values == '' {
+		@error "`values` must not be an empty string.";
+	}
+
+	@if meta.type-of($values) == 'map' {
+		@return $values;
+	}
+
+	@if meta.type-of($values) == 'list' {
+		@return list-to-map($values);
+	}
+
+	@return ($values: $values);
+}
+
+@function require-key($map, $key, $context: 'Map') {
+	@if not map.has-key($map, $key) {
+		@error "#{$context} is missing required key `#{$key}`.";
+	}
+
+	@return map.get($map, $key);
+}
+
+@function normalize-class($class, $default) {
+	@if not $class or $class == '' {
+		@return $default;
+	}
+
+	@return $class;
 }
